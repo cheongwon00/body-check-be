@@ -113,8 +113,18 @@ docker compose -f compose.prod.yaml logs web        # 인증서 발급 과정
 
 ## 4. 코드를 고친 뒤 다시 배포
 
+`docs/CD.md`의 설정을 마쳤다면 **`main`에 push하는 것만으로 자동 배포된다.**
+
+손으로 배포해야 할 때 (GitHub Actions가 멈췄을 때 등):
+
 ```bash
 cd ~/app/body-check-be && git pull
+bash deploy/deploy.sh                  # GHCR 의 최신 이미지로 교체
+```
+
+GHCR도 쓸 수 없을 때는 서버에서 직접 만든다 (t3.micro 에서는 20~30분 걸린다).
+
+```bash
 cd ~/app/body-check-fe && git pull
 cd ~/app/body-check-be/deploy
 docker compose -f compose.prod.yaml up -d --build
@@ -149,4 +159,3 @@ docker compose -f compose.prod.yaml exec mysql mysql -uroot -p body_check    # D
 - 요청 횟수 제한
 - 모니터링(Prometheus, Grafana)은 운영 구성에 넣지 않았다. 메모리 여유를 본 뒤 추가한다.
 - DB 테이블은 아직 서버가 켜질 때 자동으로 맞춘다(`ddl-auto: update`). 칼럼 삭제나 이름 변경은 자동으로 되지 않는다.
-- 배포 자동화(CD)
